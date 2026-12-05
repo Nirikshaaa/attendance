@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bunk Budget Battle — Attendance Survival Game</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Screen-edge critical flash overlay -->
+  <div id="screen-flash" class="screen-flash" aria-hidden="true"></div>
+
+  <!-- Toast notification region -->
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <div class="app-shell">
+    <!-- Auth / Login View -->
+    <section id="auth-view" class="auth-view" aria-label="Player Login">
+      <div class="auth-card">
+        <div class="auth-brand">
+          <div class="quest-crest" aria-hidden="true">👑</div>
+          <div class="title-row auth-title-row">
+            <span class="brand-emoji" aria-hidden="true">⚔️</span>
+            <h1 class="app-title">Bunk Budget Battle</h1>
+          </div>
+          <p class="app-tagline">Your attendance, turned into a royal survival quest.</p>
+        </div>
+
+        <div class="auth-tabs" role="tablist" aria-label="Account mode">
+          <button
+            type="button"
+            id="tab-login"
+            class="auth-tab active"
+            role="tab"
+            aria-selected="true"
+          >
+            Log In
+          </button>
+          <button
+            type="button"
+            id="tab-signup"
+            class="auth-tab"
+            role="tab"
+            aria-selected="false"
+          >
+            Create Account
+          </button>
+        </div>
+
+        <form id="auth-form" class="auth-form" novalidate>
+          <div class="form-field">
+            <label for="auth-username">Username</label>
+            <input
+              id="auth-username"
+              name="username"
+              type="text"
+              maxlength="24"
+              placeholder="e.g. alex_cs"
+              autocomplete="username"
+              required
+              aria-describedby="auth-username-error"
+            >
+            <p id="auth-username-error" class="field-error" role="alert" aria-live="polite"></p>
+          </div>
+
+          <div class="form-field">
+            <label for="auth-password">Password</label>
+            <div class="password-input-wrap">
+              <input
+                id="auth-password"
+                name="password"
+                type="password"
+                maxlength="64"
+                placeholder="Enter your password"
+                autocomplete="current-password"
+                required
+                aria-describedby="auth-password-error"
+              >
+              <button
+                type="button"
+                id="toggle-password-btn"
+                class="icon-btn password-toggle-btn"
+                aria-label="Show password"
+                aria-pressed="false"
+              >
+                👁️
+              </button>
+            </div>
+            <p id="auth-password-error" class="field-error" role="alert" aria-live="polite"></p>
+          </div>
+
+          <div id="confirm-password-group" class="form-field hidden">
+            <label for="auth-confirm-password">Confirm Password</label>
+            <input
+              id="auth-confirm-password"
+              name="confirmPassword"
+              type="password"
+              maxlength="64"
+              placeholder="Re-enter your password"
+              autocomplete="new-password"
+              aria-describedby="auth-confirm-error"
+            >
+            <p id="auth-confirm-error" class="field-error" role="alert" aria-live="polite"></p>
+          </div>
+
+          <p id="auth-general-error" class="field-error" role="alert" aria-live="polite"></p>
+
+          <button type="submit" id="auth-submit-btn" class="btn btn-primary auth-submit-btn">
+            <span aria-hidden="true">🔑</span>
+            Log In
+          </button>
+        </form>
+
+        <p class="auth-note">
+          Each player gets their own saved subjects, target %, and survival stats on this browser.
+        </p>
+      </div>
+    </section>
+
+    <!-- Dashboard View (shown after login) -->
+    <div id="dashboard-view" class="hidden">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="brand-block">
+        <div class="title-row">
+          <span class="brand-emoji" aria-hidden="true">👑</span>
+          <h2 class="app-title">Bunk Budget Battle</h2>
+        </div>
+        <p class="app-tagline">Your attendance, turned into a survival game.</p>
+      </div>
+
+      <div class="header-right">
+        <div class="user-pill">
+          <span class="user-badge">
+            <span aria-hidden="true">👤</span>
+            <strong id="current-username-display">Player</strong>
+          </span>
+          <button type="button" id="logout-btn" class="btn btn-sm btn-secondary">Log Out</button>
+        </div>
+
+        <div class="settings-card">
+          <div class="setting-field">
+            <label for="required-pct-input" class="setting-label">Required Attendance %</label>
+            <div class="setting-input-wrap">
+              <input
+                id="required-pct-input"
+                type="number"
+                min="50"
+                max="100"
+                step="1"
+                value="75"
+                inputmode="numeric"
+                aria-describedby="required-pct-error"
+              >
+              <span class="unit-badge" aria-hidden="true">%</span>
+            </div>
+          </div>
+          <p id="required-pct-error" class="field-error" role="alert" aria-live="polite"></p>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <!-- Overall Status Panel -->
+      <section id="overall-panel" class="overall-panel" aria-label="Overall Survival Status">
+        <div class="overall-stats-grid">
+          <div class="stat-tile stat-score-tile">
+            <span class="stat-label">Survival Score</span>
+            <div class="stat-value-row">
+              <span id="survival-score" class="stat-big stat-gradient">0</span>
+              <span class="stat-out-of">/ 100</span>
+            </div>
+          </div>
+
+          <div class="stat-tile">
+            <span class="stat-label">Overall Attendance</span>
+            <div class="stat-value-row">
+              <span id="overall-attendance" class="stat-big">0.0%</span>
+            </div>
+            <span id="overall-totals" class="stat-sub">0 / 0 classes</span>
+          </div>
+
+          <div class="stat-tile stat-counts-tile">
+            <span class="stat-label">Squad Status</span>
+            <div class="tier-counts">
+              <span class="count-pill count-safe">
+                <strong id="count-safe">0</strong> Safe
+              </span>
+              <span class="count-pill count-danger">
+                <strong id="count-danger">0</strong> Danger
+              </span>
+              <span class="count-pill count-critical">
+                <strong id="count-critical">0</strong> Critical
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="overall-footer">
+          <p id="overall-headline" class="overall-headline" aria-live="polite">
+            Add subjects to start tracking your survival odds.
+          </p>
+          <button type="button" id="share-btn" class="btn btn-secondary">
+            <span aria-hidden="true">📤</span>
+            Share My Survival Score
+          </button>
+        </div>
+      </section>
+
+      <!-- Add Subject & Controls Panel -->
+      <section class="controls-panel" aria-label="Add Subject and Controls">
+        <form id="subject-form" class="subject-form" novalidate>
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="subject-name">Subject Name</label>
+              <input
+                id="subject-name"
+                name="subjectName"
+                type="text"
+                maxlength="30"
+                placeholder="e.g. Data Structures"
+                autocomplete="off"
+                required
+                aria-describedby="name-error name-hint"
+              >
+              <p id="name-hint" class="field-hint" aria-live="polite"></p>
+              <p id="name-error" class="field-error" role="alert" aria-live="polite"></p>
+            </div>
+
+            <div class="form-field">
+              <label for="classes-attended">Classes Attended</label>
+              <input
+                id="classes-attended"
+                name="classesAttended"
+                type="number"
+                min="0"
+                max="9999"
+                step="1"
+                placeholder="e.g. 18"
+                inputmode="numeric"
+                required
+                aria-describedby="attended-error"
+              >
+              <p id="attended-error" class="field-error" role="alert" aria-live="polite"></p>
+            </div>
+
+            <div class="form-field">
+              <label for="classes-total">Total Classes Held</label>
+              <input
+                id="classes-total"
+                name="classesTotal"
+                type="number"
+                min="1"
+                max="9999"
+                step="1"
+                placeholder="e.g. 20"
+                inputmode="numeric"
+                required
+                aria-describedby="total-error"
+              >
+              <p id="total-error" class="field-error" role="alert" aria-live="polite"></p>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <div class="primary-actions">
+              <button type="submit" id="add-subject-btn" class="btn btn-primary">
+                <span aria-hidden="true">⚔️</span>
+                Add Subject
+              </button>
+              <button type="button" id="load-demo-btn" class="btn btn-secondary">
+                <span aria-hidden="true">🎮</span>
+                Load Demo Data
+              </button>
+              <button type="button" id="clear-all-btn" class="btn btn-danger-outline">
+                <span aria-hidden="true">🗑️</span>
+                Clear All
+              </button>
+            </div>
+
+            <div class="sort-control">
+              <label for="sort-select">Sort by</label>
+              <select id="sort-select" class="sort-select">
+                <option value="risk">Most at risk first</option>
+                <option value="safest">Safest first</option>
+                <option value="name">Name A-Z</option>
+              </select>
+            </div>
+          </div>
+        </form>
+
+        <!-- In-page Clear All Confirmation Bar -->
+        <div id="clear-confirm-bar" class="confirm-bar hidden" role="region" aria-label="Confirm Clear All">
+          <p class="confirm-text">Clear all subjects and reset your survival board?</p>
+          <div class="confirm-buttons">
+            <button type="button" id="confirm-clear-yes" class="btn btn-danger">Yes, Clear All</button>
+            <button type="button" id="confirm-clear-no" class="btn btn-secondary">Cancel</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Empty State -->
+      <section id="empty-state" class="empty-state hidden" aria-label="No subjects">
+        <div class="empty-emoji" aria-hidden="true">🎒</div>
+        <h2 class="empty-title">Your roster is empty</h2>
+        <p class="empty-copy">No subjects yet. Add one, or load demo data to see the magic.</p>
+        <div class="empty-actions">
+          <button type="button" id="empty-add-btn" class="btn btn-primary">Add Subject</button>
+          <button type="button" id="empty-demo-btn" class="btn btn-secondary">Load Demo Data</button>
+        </div>
+      </section>
+
+      <!-- Subject Cards Grid -->
+      <section aria-label="Subjects Dashboard">
+        <div id="subjects-grid" class="subjects-grid"></div>
+      </section>
+    </main>
+    </div>
+  </div>
+
+  <!-- Share Survival Score Modal -->
+  <div id="share-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="share-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="share-modal-title" class="modal-title">My Survival Report</h2>
+        <button type="button" id="close-modal-btn" class="icon-btn" aria-label="Close share dialog">✕</button>
+      </div>
+
+      <div class="share-summary-card">
+        <div class="share-badge">🛡️ Bunk Budget Battle</div>
+        <div class="share-score-display">
+          <span class="share-score-label">Survival Score</span>
+          <div class="share-score-value">
+            <span id="share-score-num">0</span><span class="share-score-max">/100</span>
+          </div>
+          <span id="share-overall-pct" class="share-overall-sub">Overall: 0.0%</span>
+        </div>
+
+        <div class="share-highlight-box">
+          <span class="share-highlight-label">Most At-Risk Subject</span>
+          <strong id="share-risk-subject" class="share-risk-subject">—</strong>
+          <p id="share-risk-msg" class="share-risk-msg">—</p>
+        </div>
+
+        <p class="share-brand-footer">Made with Bunk Budget Battle</p>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" id="copy-share-btn" class="btn btn-primary">
+          <span aria-hidden="true">📋</span>
+          Copy as text
+        </button>
+        <span id="copy-feedback" class="copy-feedback" aria-live="polite"></span>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
